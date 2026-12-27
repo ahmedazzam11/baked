@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baked</title>
+<meta name="claude:search" content="A landing page introducing the Baked bakery with four 3D bakes that take the stage one by one as you scroll. Deep raspberry design with large display type and studio lighting. Links to the @baked_eg Instagram page.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--berry:#9c0f3c;--deep:#3d0318;--cream:#ffeede;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--berry);color:var(--cream);font:400 17px/1.6 Figtree,system-ui,sans-serif;overflow-x:hidden}
+.back{position:fixed;inset:0;z-index:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 55% 45%,#d12a5c,var(--berry) 45%,var(--deep))}
+.back span{font:800 30vw/1 "Bricolage Grotesque",sans-serif;color:rgba(255,238,222,.1);white-space:nowrap;will-change:transform}
+#gl{position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none}
+main{position:relative;z-index:2}
+section{min-height:100vh;display:flex;align-items:center;padding:7vw}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;line-height:.95;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(4rem,15vw,13rem)}
+h2{font-size:clamp(2.4rem,5.5vw,5rem);margin-bottom:1rem}
+.copy{max-width:36rem;text-shadow:0 2px 18px var(--deep);opacity:.15;transform:translateY(40px);transition:opacity .6s,transform .6s}
+.in .copy{opacity:1;transform:none}
+.right{justify-content:flex-end}
+#top{align-items:flex-end}
+a.btn{display:inline-block;margin-top:1.5rem;padding:.9rem 1.7rem;border-radius:99px;background:var(--cream);color:var(--deep);font-weight:600;text-decoration:none;text-shadow:none}
+a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:760px){section{align-items:flex-end;padding:8vw 7vw 10vh}}
+@media(prefers-reduced-motion:reduce){.copy{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="back" aria-hidden="true"><span id="word">BAKED</span></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<main>
+<section id="top"><div class="copy"><h1>Baked</h1><p>Small-batch treats. Scroll to meet them one by one.</p></div></section>
+<section><div class="copy"><h2>Cinnamon roll</h2><p>Soft swirled dough under a layer of vanilla glaze.</p></div></section>
+<section class="right"><div class="copy"><h2>Cupcake</h2><p>Fluffy sponge topped with a tall swirl of buttercream.</p></div></section>
+<section><div class="copy"><h2>Donut</h2><p>Light and airy, dipped in strawberry glaze with sprinkles.</p></div></section>
+<section class="right"><div class="copy"><h2>Brownies</h2><p>Dense, fudgy squares with a crackly top.</p></div></section>
+<section><div class="copy"><h2>Order a box</h2><p>Send us a message on Instagram with what you’d like.</p><a class="btn" href="https://www.instagram.com/baked_eg/" target="_blank" rel="noopener">Message @baked_eg</a></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const secs=[...document.querySelectorAll('section')];
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.35});
+secs.forEach(s=>io.observe(s));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{
+const T=THREE,cv=document.getElementById('gl');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene(),C=new T.PerspectiveCamera(35,1,.1,50);C.position.z=10;
+S.add(new T.HemisphereLight(0xfff4e8,0x9c0f3c,.5));
+const light=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);S.add(l);return l};
+const key=light(0xfff0dc,1.4,-4,6,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.002;
+light(0xff7fa8,1.3,5,2,-4);light(0xffffff,.3,4,-2,5);
+const studio=new T.Scene();studio.background=new T.Color(0x22060f);
+[[-6,4,4,5,5,4],[7,2,-3,2,8,3],[0,8,0,6,6,2]].forEach(([x,y,z,w,h,i])=>{const s=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i*.95,i*.9),side:T.DoubleSide}));s.position.set(x,y,z);s.lookAt(0,0,0);studio.add(s)});
+S.environment=new T.PMREMGenerator(R).fromScene(studio,.04).texture;
+let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+// speckled baked textures
+const mat=(base,tones,rough,bump=.03,n=2500)=>{
+ const paint=(bg,cols)=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,512,512);
+  for(let i=0;i<n;i++){g.globalAlpha=.2+rnd()*.5;g.fillStyle=cols[i%cols.length];g.beginPath();g.arc(rnd()*512,rnd()*512,1+rnd()*7,0,7);g.fill()}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+ const map=paint(base,tones);map.encoding=T.sRGBEncoding;
+ return new T.MeshStandardMaterial({map,bumpMap:paint('#888',['#222','#ddd']),bumpScale:bump,roughness:rough,envMapIntensity:.5})};
+const dough=mat('#c98a45',['#9a5a22','#e8b56e','#7d4214'],.75),
+ glaze=mat('#f7ead2',['#fff8ea','#ead6ae'],.22,.01),
+ pink=mat('#e8648c',['#f27da0','#d94f79'],.18,.008),
+ butter=mat('#f8c9d3',['#fde0e6','#eeaebd'],.45,.015),
+ choc=mat('#46200f',['#2a0f05','#6b3519','#1d0902'],.7,.07),
+ wrap=mat('#7a3a1e',['#8c4a2a','#5e2a12'],.55,.01);
+const add=(g,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+const tube=(pts,r)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts),240,r,20);
+const ball=new T.SphereGeometry(1,24,16);
+// cinnamon roll
+const roll=new T.Group();
+const spiral=(n,y)=>[...Array(n)].map((_,i)=>{const a=i*.35,r=.12+i*.022;return new T.Vector3(Math.cos(a)*r,y,Math.sin(a)*r)});
+add(roll,tube(spiral(66,0),.27),dough);
+add(roll,tube(spiral(64,.2),.075),choc);
+add(roll,tube([...Array(50)].map((_,i)=>new T.Vector3(-1.3+i*.053,.31,Math.sin(i*.85)*(.95-Math.abs(i-25)*.02))),.05),glaze);
+// cupcake
+const cup=new T.Group(),cg=new T.CylinderGeometry(1,.75,1.1,160,1),p=cg.attributes.position;
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=1+.045*Math.sin(Math.atan2(z,x)*32);p.setX(i,x*k);p.setZ(i,z*k)}
+cg.computeVertexNormals();add(cup,cg,wrap,0,-.65);
+add(cup,ball,dough,0,-.1).scale.set(1.08,.35,1.08);
+add(cup,tube([...Array(70)].map((_,i)=>{const a=i*.34,r=.82*(1-i/74);return new T.Vector3(Math.cos(a)*r,.05+i*.017,Math.sin(a)*r)}),.25),butter);
+add(cup,ball,pink,0,1.38).scale.setScalar(.2);
+// donut
+const donut=new T.Group();
+add(donut,new T.TorusGeometry(1,.48,48,128),dough).rotation.x=Math.PI/2;
+const ice=add(donut,new T.TorusGeometry(1,.485,48,128),pink,0,.1);ice.rotation.x=Math.PI/2;ice.scale.z=.93;
+const bit=new T.CylinderGeometry(.03,.03,.17,8),colors=[glaze,choc,butter];
+for(let i=0;i<110;i++){const a=rnd()*7,b=(rnd()-.5)*1.8,r=1+Math.sin(b)*.5;add(donut,bit,colors[i%3],Math.cos(a)*r,.1+Math.cos(b)*.46,Math.sin(a)*r).rotation.set(1.57,0,rnd()*6)}
+// brownies
+const brownie=new T.Group();
+[[0,-.55,0,0],[.12,0,-.05,.4],[-.08,.55,.05,-.25]].forEach(([x,y,z,a])=>{
+ const g=new T.BoxGeometry(1.7,.5,1.7,24,6,24),q=g.attributes.position;
+ for(let i=0;i<q.count;i++)q.setY(i,q.getY(i)+Math.sin(q.getX(i)*9)*Math.sin(q.getZ(i)*11)*.025);
+ g.computeVertexNormals();add(brownie,g,choc,x,y,z).rotation.y=a});
+const items=[roll,cup,donut,brownie];items.forEach(o=>S.add(o));
+const crumbs=[];
+for(let i=0;i<60;i++){const c=add(S,new T.DodecahedronGeometry(.02+rnd()*.08),i%2?dough:choc,(rnd()-.5)*12,(rnd()-.5)*10,(rnd()-.5)*8);c.userData.d=.3+rnd();crumbs.push(c)}
+let W,prog=0,mx=0,my=0;
+const size=()=>{W=innerWidth;const H=cv.clientHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix()};
+addEventListener('resize',size);size();
+addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/innerHeight-.5});
+// [x,y,z,scale] of item m in section s
+const state=(s,m)=>{const wide=W>760;
+ if(s===0||s===5){
+  if(wide)return [[0,1.3,-1,.65],[2.8,.7,0,.85],[1,-.8,.8,.65],[3.4,-1.5,-1,.65]][m];
+  const k=C.aspect;return [[-1.8*k,2,-1,k*.7],[1.7*k,1.8,0,k*.75],[-1.4*k,.3,0,k*.65],[1.7*k,.2,-1,k*.65]][m]}
+ const on=m===s-1,side=s%2?1:-1;
+ return [wide?side*2.3:0,(wide?0:1.1)+(on?0:(m<s-1?5:-5)),0,on?(wide?1.15:Math.min(.75,C.aspect*1.1)):.01]};
+const word=document.getElementById('word');
+function frame(t){
+ const target=scrollY/(secs[0].offsetHeight||1);
+ prog+=still?target-prog:(target-prog)*.08;
+ const i=Math.max(0,Math.min(4,Math.floor(prog))),f=Math.min(1,Math.max(0,prog-i)),e=f*f*(3-2*f);
+ items.forEach((o,m)=>{const a=state(i,m),b=state(i+1,m),v=a.map((n,j)=>n+(b[j]-n)*e);
+  o.position.set(v[0],v[1]+(still?0:Math.sin(t*.001+m*2)*.08),v[2]);o.scale.setScalar(v[3]);
+  o.rotation.set(.55+my*.3,(still?0:t*.0003)+prog*2+m+mx*.5,.08)});
+ crumbs.forEach(c=>{const d=c.userData.d;if(!still)c.position.y=((c.position.y+.002*d+5)%10)-5;c.rotation.x=prog*d*2});
+ C.position.x=mx*.6;C.position.y=-my*.4;C.lookAt(0,0,0);
+ word.style.transform=`translateX(${still?0:(2.5-prog)*6}vw)`;
+ R.render(S,C);requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}catch(err){document.getElementById('gl').remove()}
+</script>
+</body>
+</html>
